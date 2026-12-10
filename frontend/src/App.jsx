@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Phone, Mail, Dumbbell, Heart, Users } from 'lucide-react';
+import { MapPin, Phone, Dumbbell, Heart, Users } from 'lucide-react';
 
 export default function MuscleNationFitness() {
   const [formData, setFormData] = useState({
@@ -11,6 +11,8 @@ export default function MuscleNationFitness() {
 
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
 
   const heroImages = [
@@ -36,27 +38,33 @@ export default function MuscleNationFitness() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const message =
-      `New Contact Form Submission%0A%0A` +
-      `Name: ${formData.name}%0A` +
-      `Email: ${formData.email}%0A` +
-      `Phone: ${formData.phone}%0A` +
-      `Message: ${formData.message}`;
-
-    const whatsappURL = `https://wa.me/919503363863?text=${message}`;
-
-    window.open(whatsappURL, '_blank');
-
-    setSubmitted(true);
-    setFormData({ name: '', email: '', phone: '', message: '' });
-    setTimeout(() => setSubmitted(false), 3000);
+    setSubmitError('');
+    setSubmitted(false);
+    const phoneDigits = formData.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      setSubmitError('Please enter a phone number with 7 to 15 digits.');
+      return;
+    }
+    const form = e.currentTarget;
+    const payload = new URLSearchParams(new FormData(form));
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: payload.toString(),
+      });
+      if (!response.ok) throw new Error('Form submission failed');
+      setSubmitted(true);
+      setFormData({ name: '', email: '', phone: '', message: '' });
+    } catch {
+      setSubmitError('We could not send your inquiry. Please try again or call us.');
+    }
   };
 
-  const whatsappClick = () => {
-    window.open('https://wa.me/919503363863', '_blank');
+  const whatsappClick = (message = 'Hi, I would like to know more about Muscle Nation Fitness.') => {
+    window.open(`https://wa.me/919503363863?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   const callClick = () => {
@@ -68,6 +76,7 @@ export default function MuscleNationFitness() {
       {/* Floating WhatsApp Button */}
       <button
         onClick={whatsappClick}
+        aria-label="Chat with Muscle Nation Fitness on WhatsApp"
         className="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 p-4 rounded-full shadow-lg z-50 transition"
       >
         <svg className="w-6 h-6" fill="white" viewBox="0 0 24 24">
@@ -79,39 +88,38 @@ export default function MuscleNationFitness() {
       <nav className="bg-black border-b border-red-600 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <img src="/images/favicon.webp" alt="Logo" className="h-10 w-10 rounded-full" />
+            <img src="/images/favicon.webp" alt="Muscle Nation Fitness logo" className="h-10 w-10 rounded-full" />
             <h1 className="text-2xl font-bold">
               <span className="text-white">MUSCLE NATION</span>
               <span className="text-red-600 ml-2">FITNESS</span>
             </h1>
           </div>
-          <div className="flex gap-6">
-            <a href="#about" className="hover:text-red-600 transition">About</a>
-            <a href="#trainers" className="hover:text-red-600 transition">Trainers</a>
-            <a href="#pricing" className="hover:text-red-600 transition">Pricing</a>
-            <a href="#gallery" className="hover:text-red-600 transition">Gallery</a>
-            <a href="#contact" className="hover:text-red-600 transition">Contact</a>
+          <button type="button" className="md:hidden text-white p-2" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            <span className="text-2xl" aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+          </button>
+          <div className={`${menuOpen ? 'flex' : 'hidden'} md:flex flex-col md:flex-row gap-4 md:gap-6 absolute md:static top-full left-0 right-0 bg-black md:bg-transparent px-6 py-4 md:p-0`}>
+            {['About', 'Trainers', 'Pricing', 'Gallery', 'Contact'].map((item) => <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="hover:text-red-600 transition">{item}</a>)}
           </div>
         </div>
       </nav>
 
-      <section className="relative h-screen w-full px-6 text-center overflow-hidden flex">
+      <section className="relative min-h-screen w-full px-6 text-center overflow-hidden flex flex-col md:flex-row">
         {/* Left side - Text */}
-        <div className="w-1/2 flex flex-col justify-center items-start pl-12">
-          <h2 className="text-6xl font-bold mb-6">
+        <div className="w-full md:w-1/2 flex flex-col justify-center items-center md:items-start py-16 md:py-0 md:pl-12">
+          <h2 className="text-4xl sm:text-6xl font-bold mb-6">
             <span className="text-white">WE ARE</span>
             <br />
-            <span className="text-red-600 text-7xl drop-shadow-lg">OPEN NOW</span>
+            <span className="text-red-600 text-5xl sm:text-7xl drop-shadow-lg">OPEN NOW</span>
           </h2>
           <p className="text-gray-200 text-xl mb-8">GET READY TO TRANSFORM YOUR BODY AND MIND.</p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center md:justify-start gap-4">
             <button onClick={whatsappClick} className="bg-red-600 hover:bg-red-700 px-8 py-3 rounded-xl font-bold">WhatsApp Now</button>
             <button onClick={callClick} className="border-2 border-red-600 px-8 py-3 rounded font-bold">Call Us</button>
           </div>
         </div>
 
         {/* Right side - Images Carousel */}
-        <div className="w-1/2 relative h-full">
+        <div className="w-full md:w-1/2 relative h-[55vh] md:h-screen">
           {heroImages.map((img, i) => (
             <img key={i} src={img} alt={`Hero ${i + 1}`}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === currentHeroIndex ? 'opacity-100' : 'opacity-0'
@@ -120,19 +128,19 @@ export default function MuscleNationFitness() {
 
           <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
             {heroImages.map((_, i) => (
-              <button key={i} onClick={() => setCurrentHeroIndex(i)}
+              <button key={i} aria-label={`Show hero image ${i + 1}`} aria-pressed={i === currentHeroIndex} onClick={() => setCurrentHeroIndex(i)}
                 className={`w-3 h-3 rounded-full ${i === currentHeroIndex ? 'bg-red-600 w-8' : 'bg-white/50'}`} />
             ))}
           </div>
 
-          <button onClick={() => setCurrentHeroIndex(currentHeroIndex === 0 ? heroImages.length - 1 : currentHeroIndex - 1)}
+          <button aria-label="Show previous hero image" onClick={() => setCurrentHeroIndex(currentHeroIndex === 0 ? heroImages.length - 1 : currentHeroIndex - 1)}
             className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/30 p-2 rounded-full z-20">←</button>
-          <button onClick={() => setCurrentHeroIndex((currentHeroIndex + 1) % heroImages.length)}
+          <button aria-label="Show next hero image" onClick={() => setCurrentHeroIndex((currentHeroIndex + 1) % heroImages.length)}
             className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/30 p-2 rounded-full z-20">→</button>
         </div>
       </section>
       {/* About Section */}
-      <section id="about" className="py-20 px-6 bg-gray-900">
+      <section id="about" className="scroll-mt-16 py-20 px-6 bg-gray-900">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-bold text-center mb-12">
             <span className="text-red-600">ABOUT</span> MUSCLE NATION
@@ -158,25 +166,22 @@ export default function MuscleNationFitness() {
       </section>
 
       {/* Trainers Section */}
-      <section id="trainers" className="py-20 px-6 bg-black">
+      <section id="trainers" className="scroll-mt-16 py-20 px-6 bg-black">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-bold text-center mb-12">
             OUR <span className="text-red-600">TRAINERS</span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { name: 'Rajesh Singh', specialty: 'Strength Training', image: '/images/trainer 1.png' },
-              { name: 'pranav Sharma', specialty: 'HIIT & Cardio', image: '/images/trainer 2.png' },
-              { name: 'Vikram Patel', specialty: 'Bodybuilding', image: '/images/trainer 3.png' }
+              { name: 'Rajesh Singh', specialty: 'Strength Training', image: '/images/trainer 1.webp' },
+              { name: 'Pranav Sharma', specialty: 'HIIT & Cardio', image: '/images/trainer 2.webp' },
+              { name: 'Vikram Patel', specialty: 'Bodybuilding', image: '/images/trainer 3.webp' }
             ].map((trainer, i) => (
               <div key={i} className="text-center">
                 <img
                   src={trainer.image}
                   alt={trainer.name}
                   className="w-full h-80 object-cover mb-4 rounded"
-                  onError={(e) => {
-                    e.target.src = `https://images.unsplash.com/photo-${1552258987 + i}-8c6e62f505a9?w=300&h=300&fit=crop`;
-                  }}
                 />
                 <h4 className="text-xl font-bold">{trainer.name}</h4>
                 <p className="text-red-600">{trainer.specialty}</p>
@@ -187,7 +192,7 @@ export default function MuscleNationFitness() {
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 px-6 bg-gray-900">
+      <section id="pricing" className="scroll-mt-16 py-20 px-6 bg-gray-900">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-bold text-center mb-12">
             MEMBERSHIP <span className="text-red-600">PLANS</span>
@@ -217,7 +222,8 @@ export default function MuscleNationFitness() {
                   ))}
                 </ul>
                 <button
-                  onClick={whatsappClick}
+                  onClick={() => whatsappClick(`Hi, I would like to join the ${plan.name} plan (${plan.price} per month).`)}
+                  aria-label={`Join ${plan.name} plan for ${plan.price} per month via WhatsApp`}
                   className="w-full bg-white text-black font-bold py-2 rounded hover:bg-gray-200 transition"
                 >
                   JOIN NOW
@@ -229,7 +235,7 @@ export default function MuscleNationFitness() {
       </section>
 
       {/* Gallery Section */}
-      <section id="gallery" className="py-20 px-6 bg-black">
+      <section id="gallery" className="scroll-mt-16 py-20 px-6 bg-black">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-bold text-center mb-12">
             OUR <span className="text-red-600">FACILITY</span>
@@ -255,7 +261,7 @@ export default function MuscleNationFitness() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-20 px-6 bg-gray-900">
+      <section id="contact" className="scroll-mt-16 py-20 px-6 bg-gray-900">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-4xl font-bold text-center mb-12">
             GET IN <span className="text-red-600">TOUCH</span>
@@ -263,7 +269,8 @@ export default function MuscleNationFitness() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {/* Contact Form */}
             <div>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form name="contact" method="POST" data-netlify="true" onSubmit={handleSubmit} className="space-y-4">
+                <input type="hidden" name="form-name" value="contact" />
                 <input
                   type="text"
                   name="name"
@@ -271,6 +278,7 @@ export default function MuscleNationFitness() {
                   value={formData.name}
                   onChange={handleChange}
                   className="w-full bg-black border-2 border-red-600 px-4 py-2 rounded-2xl text-white placeholder-gray-500"
+                  aria-label="Your name"
                   required
                 />
                 <input
@@ -280,7 +288,7 @@ export default function MuscleNationFitness() {
                   value={formData.email}
                   onChange={handleChange}
                   className="w-full bg-black border-2 border-red-600 px-4 py-2 rounded-2xl text-white placeholder-gray-500"
-                  required
+                  aria-label="Your email (optional)"
                 />
                 <input
                   type="tel"
@@ -289,6 +297,9 @@ export default function MuscleNationFitness() {
                   value={formData.phone}
                   onChange={handleChange}
                   className="w-full bg-black border-2 border-red-600 px-4 py-2 rounded-2xl text-white placeholder-gray-500"
+                  aria-label="Your phone number"
+                  pattern="[0-9+() .-]{7,20}"
+                  title="Enter a valid phone number"
                   required
                 />
                 <textarea
@@ -298,7 +309,7 @@ export default function MuscleNationFitness() {
                   onChange={handleChange}
                   rows="4"
                   className="w-full bg-black border-2 border-red-600 px-4 py-2 rounded-2xl text-white placeholder-gray-500"
-                  required
+                  aria-label="Your message (optional)"
                 ></textarea>
                 <button
                   type="submit"
@@ -307,8 +318,9 @@ export default function MuscleNationFitness() {
                   SEND MESSAGE
                 </button>
                 {submitted && (
-                  <p className="text-green-400 text-center">Message sent successfully!</p>
+                  <p role="status" className="text-green-400 text-center">Thanks! Your inquiry was received.</p>
                 )}
+                {submitError && <p role="alert" className="text-red-400 text-center">{submitError}</p>}
               </form>
             </div>
 
@@ -329,7 +341,7 @@ export default function MuscleNationFitness() {
                   <Phone className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
                   <div>
                     <h4 className="font-bold text-red-600 mb-2">PHONE</h4>
-                    <p className="text-gray-300">+91 9503363863</p>
+                    <a className="text-gray-300 hover:text-white" href="tel:+919503363863" aria-label="Call Muscle Nation Fitness at plus 91 95033 63863">+91 9503363863</a>
                   </div>
                 </div>
               </div>
@@ -339,6 +351,7 @@ export default function MuscleNationFitness() {
               {/* Google Maps Embed */}
               <div className="rounded-2xl overflow-hidden h-80">
                 <iframe
+                  title="Muscle Nation Fitness location map"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3782.4823443351065!2d73.8066984751924!3d18.552280582547436!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf75b7648adb%3A0xe41df9577e7916ad!2sMuscle%20Nation%20Fitness!5e0!3m2!1sen!2sin!4v1789122220629!5m2!1sen!2sin"
                   width="100%"
                   height="100%"
@@ -355,7 +368,7 @@ export default function MuscleNationFitness() {
 
       {/* Footer */}
       <footer className="bg-black border-t border-red-600 py-8 px-6 text-center text-gray-500">
-        <p>© 2024 Muscle Nation Fitness. All Rights Reserved.</p>
+        <p>© {new Date().getFullYear()} Muscle Nation Fitness. All Rights Reserved.</p>
       </footer>
     </div>
   );
