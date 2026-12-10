@@ -341,7 +341,7 @@ export default function MuscleNationFitness() {
                   <Phone className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
                   <div>
                     <h4 className="font-bold text-red-600 mb-2">PHONE</h4>
-                    <a className="text-gray-300 hover:text-white" href="tel:+919503363863" aria-label="Call Muscle Nation Fitness at plus 91 95033 63863">+91 9503363863</a>
+                    <a className="text-gray-300 hover:text-white" href="tel:+918080229273" aria-label="Call Muscle Nation Fitness at plus 91 80802 29273">+91 8080229273</a>
                   </div>
                 </div>
               </div>
